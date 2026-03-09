@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>スタッフログイン | チームb不動産</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/responsive.css}" media="screen and (max-width: 767px)">
+</head>
+<body>
+
+<header id="top">
+  <h1>チームb不動産について<a th:href="@{/}"><img th:src="@{/images/logo.png}" alt="チームb不動産"></a></h1>
+</header>
+
+<nav>
+  <ul>
+    <li id="nav_properties"><a th:href="@{/properties}">物件一覧</a></li>
+    <li id="nav_staff"><a th:href="@{/staff/blog(page=1)}">社員のブログ</a></li>
+    <li id="nav_about"><a th:href="@{/about}">会社概要</a></li>
+    <li id="nav_contact"><a th:href="@{/contact}">お問い合わせ</a></li>
+  </ul>
+</nav>
+
+<div id="contents">
+  <h2>スタッフログイン</h2>
+
+  <p th:if="${error}" style="color:#c00;" th:text="${error}"></p>
+
+  <form th:action="@{/staff/login}" method="post" style="background:#fff; padding:14px; border:1px solid #ddd;">
+    <div style="margin:0 0 10px 0;">
+      <label>スタッフID</label><br>
+      <input type="text" name="id" required>
+    </div>
+
+    <div style="margin:0 0 10px 0;">
+      <label>パスワード</label><br>
+      <input type="password" name="pw" required>
+    </div>
+
+    <button type="submit">ログイン</button>
+
+    <p style="font-size:0.9em; color:#666; margin-top:10px;">
+      ※学習用の固定ログイン：ID <b>staff</b> / PW <b>pass1234</b>
+    </p>
+  </form>
+</div>
+
+<footer>
+  <p id="pagetop"><a href="#top">ページの先頭へ戻る</a></p>
+  <address>沖縄県那覇市X-X-X 電話 098-XXX-XXX 営業時間 9:00～17:00(休業日：月曜日、年末年始、旧盆)</address>
+  <p id="copyright"><small>Copyright 2026 All rights reserved.</small></p>
+</footer>
+
+</body>
+</html>

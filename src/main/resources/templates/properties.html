@@ -1,0 +1,418 @@
+
+
+<!--テーブルレイアウトから、ブロックレイアウトに変更-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>チームb不動産</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<link rel="stylesheet" th:href="@{/css/responsive.css}" media="screen and (max-width: 767px)">
+  <style>
+	/*　以下、ブロックレイアウトバージョンのCSS　*/
+	/* --------- base --------- */
+	* { box-sizing: border-box; }
+	body {
+	  margin: 0;
+	  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	  background: #f4f6f8;
+	  color: #222;
+	  
+	  background-image: url(../images/bg.jpg);
+    background-repeat: repeat-x;
+    background-position: center top;
+    color: #666666;
+	  
+	}
+	a { color: inherit; text-decoration: none; }
+	.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+	/* --------- header --------- */
+	.site-header {
+	  background: #fff;
+	  border-bottom: 1px solid #e6e9ee;
+	  position: sticky;
+	  top: 0;
+	  z-index: 5;
+	}
+	
+	.site-title {
+	  margin: 0 0 20px;
+	  font-size: 26px;
+	}
+
+	/* --------- search bar --------- */
+	.search-bar {
+	  display: grid;
+	  grid-template-columns: 1.2fr 0.8fr 0.8fr auto;
+	  gap: 12px;
+	  align-items: end;
+	}
+	.field label {
+	  display: block;
+	  font-size: 12px;
+	  color: #586174;
+	  margin-bottom: 6px;
+	}
+	.field select {
+	  width: 100%;
+	  padding: 10px 10px;
+	  border: 1px solid #d9dee7;
+	  border-radius: 10px;
+	  background: #fff;
+	}
+	.range { display: flex; gap: 8px; align-items: center; }
+	.tilde { color: #7a8497; }
+
+	.actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+	/* レスポンシブ */
+	@media (max-width: 900px) {
+	  .search-bar { grid-template-columns: 1fr 1fr; }
+	  .actions { grid-column: 1 / -1; justify-content: flex-start; }
+	}
+	@media (max-width: 520px) {
+	  .search-bar { grid-template-columns: 1fr; }
+	}
+
+	/* --------- result meta --------- */
+	.result-meta {
+	  margin: 10px 0 14px;
+	  color: #586174;
+	  font-size: 21px;
+	  font-weight: bold;
+	  
+	}
+
+	/* --------- cards --------- */
+	.cards { display: grid; gap: 14px; }
+
+	.card {
+	  display: grid;
+	  grid-template-columns: 240px 1fr;
+	  background: #fff;
+	  border: 1px solid #e6e9ee;
+	  border-radius: 16px;
+	  overflow: hidden;
+	  box-shadow: 0 6px 18px rgba(18, 38, 63, 0.06);
+	}
+	@media (max-width: 820px) {
+	  .card { grid-template-columns: 1fr; }
+	}
+
+	/* --------- thumb --------- */
+	.thumb { position: relative; display: block; background: #eef2f7; }
+	.thumb img {
+	  width: 100%;
+	  height: 100%;
+	  min-height: 170px;
+	  object-fit: cover;
+	  display: block;
+	}
+	.badge {
+	  position: absolute;
+	  top: 10px;
+	  left: 10px;
+	  background: #ff3b30;
+	  color: #fff;
+	  font-weight: 700;
+	  font-size: 12px;
+	  padding: 6px 10px;
+	  border-radius: 999px;
+	}
+
+	/* --------- body --------- */
+	.card-body { padding: 14px 14px 12px; display: grid; gap: 10px; }
+	.top-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+	.title {
+	  font-size: 18px;
+	  font-weight: 800;
+	  color: #1f2a44;
+	}
+	.sub { margin-top: 4px; color: #5a6478; font-size: 13px; }
+	.address { display: inline-block; }
+
+	.price {
+	  text-align: right;
+	  background: #f7fafc;
+	  border: 1px solid #e6e9ee;
+	  border-radius: 14px;
+	  padding: 10px 12px;
+	  min-width: 160px;
+	}
+	.price-label { font-size: 12px; color: #6b768a; }
+	.price-value {
+	  font-size: 22px;
+	  font-weight: 900;
+	  color: #e11d48;
+	  letter-spacing: 0.5px;
+	}
+	.yen { font-size: 14px; margin-left: 2px; color: #e11d48; }
+
+	/* --------- spec grid --------- */
+	.spec-grid {
+	  margin: 0;
+	  display: grid;
+	  grid-template-columns: 1fr 1fr;
+	  gap: 10px;
+	}
+	.kv {
+	  border: 1px solid #e6e9ee;
+	  border-radius: 14px;
+	  padding: 10px 12px;
+	  background: #fff;
+	}
+	.kv dt { font-size: 12px; color: #6b768a; margin-bottom: 6px; }
+	.kv dd { margin: 0; font-weight: 700; color: #1f2a44; }
+	.kv.wide { grid-column: 1 / -1; }
+	.desc {
+	  font-weight: 500;
+	  color: #334155;
+	  line-height: 1.4;
+	  display: -webkit-box;
+	  -webkit-line-clamp: 2;       /* 2行で省略 */
+	  -webkit-box-orient: vertical;
+	  overflow: hidden;
+	}
+
+	/* --------- buttons --------- */
+	.btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+	.btn {
+	  display: inline-flex;
+	  align-items: center;
+	  justify-content: center;
+	  padding: 10px 12px;
+	  border-radius: 12px;
+	  border: 1px solid transparent;
+	  font-weight: 800;
+	  font-size: 13px;
+	  cursor: pointer;
+	  white-space: nowrap;
+	}
+	.btn.primary {
+	  background: #2563eb;
+	  color: #fff;
+	}
+	.btn.outline {
+	  background: #fff;
+	  border-color: #cdd6e4;
+	  color: #1f2a44;
+	}
+	.btn.pink{
+	      background:#fce7f3;
+	      border-color:#f9a8d4;
+	      color:#9d174d;
+	}
+	.btn.ghost {
+	  background: transparent;
+	  border-color: #cdd6e4;
+	  color: #1f2a44;
+	}
+	.btn:hover { filter: brightness(0.97); }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <h1>チームb不動産について<a th:href="@{/}"> <img th:src="@{/images/logo.png}" alt="チームb不動産"></a></h1>
+  </header>
+  <nav>
+      <ul>
+		<ul>
+		    <li id="nav_properties"><a th:href="@{/properties}">物件一覧</a></li>
+            <li id="nav_staff"><a th:href="@{/staff/blog}">社員のブログ</a></li>
+            <li id="nav_about"><a th:href="@{/about}">会社概要</a></li>
+            <li id="nav_contact"><a th:href="@{/contact}">お問い合わせ</a></li>
+		</ul>
+  </nav>
+  <!-- =======================================================
+	      右上ポップ追従ナビ（白背景）
+	      ======================================================= -->
+	 <nav class="floating-nav" aria-label="クイックナビ">
+	   <a class="nav-chip" th:href="@{/properties}">物件一覧</a>
+	   <a class="nav-chip" th:href="@{/favorites}">お気に入り</a>
+	   <a class="nav-chip" th:href="@{/history}">履歴</a>
+	 </nav>
+
+
+<!--bodyに絞り込みを格納-->
+<div class="site-header">
+  <div class="container">
+	<h1 class="site-title">物件一覧</h1>
+    <!-- 絞り込みフォーム -->
+    <form class="search-bar" th:action="@{/properties}" method="get">
+      <div class="field">
+        <label>家賃</label>
+        <div class="range">
+          <select name="minPrice">
+			<option value="">下限なし</option>
+			<option value="30000" th:selected="${minPrice == 30000}">3万〜</option>
+			<option value="50000" th:selected="${minPrice == 50000}">5万〜</option>
+			<option value="70000" th:selected="${minPrice == 70000}">7万〜</option>
+			<option value="100000" th:selected="${minPrice == 100000}">10万〜</option>
+			<option value="150000" th:selected="${minPrice == 150000}">15万〜</option>
+			<option value="200000" th:selected="${minPrice == 200000}">20万〜</option>
+			</select>
+			<span class="tilde">〜</span>
+			<select name="maxPrice">
+			<option value="">上限なし</option>
+			<option value="50000" th:selected="${maxPrice == 50000}">〜5万</option>
+			<option value="80000" th:selected="${maxPrice == 80000}">〜8万</option>
+			<option value="100000" th:selected="${maxPrice == 100000}">〜10万</option>
+			<option value="150000" th:selected="${maxPrice == 150000}">〜15万</option>
+			<option value="200000" th:selected="${maxPrice == 200000}">〜20万</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>地域</label>
+        <select name="areaId">
+          <option value="">指定なし</option>
+          <option value="1" th:selected="${areaId == 1}">北部</option>
+          <option value="2" th:selected="${areaId == 2}">中部</option>
+          <option value="3" th:selected="${areaId == 3}">南部</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>間取り</label>
+        <select name="layout">
+          <option value="">指定なし</option>
+          <option value="1DK"  th:selected="${layout == '1DK'}">1DK</option>
+          <option value="2DK"  th:selected="${layout == '2DK'}">2DK</option>
+          <option value="3DK"  th:selected="${layout == '3DK'}">3DK</option>
+          <option value="1LDK" th:selected="${layout == '1LDK'}">1LDK</option>
+          <option value="2LDK" th:selected="${layout == '2LDK'}">2LDK</option>
+          <option value="3LDK" th:selected="${layout == '3LDK'}">3LDK</option>
+          <option value="4LDK" th:selected="${layout == '4LDK'}">4LDK</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">この条件で検索</button>
+        <a class="btn ghost" th:href="@{/properties}">条件クリア</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- 件数表示（任意） -->
+  <div class="result-meta">
+<span>
+  検索結果：
+  <span th:style="'color:' + ${color}"
+        th:text="${#lists.size(properties)}"></span>件</span>
+   </div>
+
+  <!-- 物件カード一覧 -->
+  <section class="cards">
+    <article class="card" th:each="spec : ${properties}">
+
+      <!-- 画像：クリックで詳細 -->
+      <a class="thumb" th:href="@{/properties/{id}(id=${spec.id})}">
+        <img th:src="@{'/images/' + ${spec.imageUrl}}" alt="物件画像">
+        <span class="badge">NEW</span>
+      </a>
+
+      <!-- 右側：情報 -->
+      <div class="card-body">
+        <div class="top-row">
+          <div class="title-area">
+            <a class="title"
+               th:href="@{/properties/{id}(id=${spec.id})}"
+               th:text="${spec.title}">物件名</a>
+
+            <div class="sub">
+              <span class="address" th:text="${spec.address}">住所</span>
+            </div>
+          </div>
+
+          <!-- 家賃：強調 -->
+          <div class="price">
+            <div class="price-label">家賃</div>
+            <div class="price-value">
+              <span th:text="${spec.price}">0</span><span class="yen">円</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ざっくり情報（画像っぽい表の部分） -->
+        <dl class="spec-grid">
+          <div class="kv">
+            <dt>間取り</dt>
+            <dd th:text="${spec.layout}">2LDK</dd>
+          </div>
+          <div class="kv">
+            <dt>面積</dt>
+            <dd><span th:text="${spec.floorArea}">0</span>㎡</dd>
+          </div>
+          <div class="kv wide">
+            <dt>説明</dt>
+            <dd class="desc" th:text="${spec.description}">説明文</dd>
+          </div>
+        </dl>
+
+        <!-- ボタン群 -->
+        <div class="btn-row">
+          <a class="btn outline" th:href="@{/contact}">お問い合わせ</a>
+          <button class="btn pink" type="button"
+        th:attr="data-id=${spec.id},
+                 data-title=${spec.title},
+                 data-price=${spec.price},
+                 data-layout=${spec.layout},
+                 data-image=${spec.imageUrl}"
+        onclick="addFavoriteFromBtn(this)">
+  お気に入り
+</button>
+          <a class="btn primary"
+             th:href="@{/properties/{id}(id=${spec.id})}">詳細を見る</a>
+        </div>
+      </div>
+
+    </article>
+  </section>
+
+</main>
+
+<footer>
+    <p id="pagetop"><a href="#top">ページの先頭へ戻る</a></p>
+    <address>沖縄県那覇市X-X-X 電話 098-XXX-XXX 営業時間 9:00～17:00(休業日：月曜日、年末年始、旧盆)</address>
+    <p id="copyright"><small>Copyright 2026 All rights reserved.</small></p>
+</footer>
+
+
+<script>
+  const KEY = "favorites";
+
+  function addFavoriteFromBtn(btn){
+    const item = {
+      id: Number(btn.dataset.id),
+      title: btn.dataset.title || "",
+      price: Number(btn.dataset.price || 0),
+      layout: btn.dataset.layout || "",
+      imageUrl: btn.dataset.image || ""   // ← favorites.html は /images/ + imageUrl で表示する想定
+    };
+    addFavoriteItem(item);
+  }
+
+  function addFavoriteItem(item){
+    let list;
+    try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch(e){ list = []; }
+
+    if (!list.some(x => Number(x.id) === Number(item.id))) {
+      list.push(item);
+      localStorage.setItem(KEY, JSON.stringify(list));
+      alert("お気に入りに追加しました");
+    } else {
+      alert("すでにお気に入りに入っています");
+    }
+  }
+</script>
+
+
+</body>
+</html>

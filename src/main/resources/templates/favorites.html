@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>お気に入り</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" href="css/responsive.css" media="screen and (max-width: 767px)">
+  
+  <style>
+    /* UIだけ整える簡易スタイル（機能とは独立） */
+    body{
+		background-image: url(../images/bg.jpg);
+		background-repeat: repeat-x;
+		background-position: center top;
+		color: #666666;
+	}
+	
+    .container{max-width:1100px;margin:24px auto;padding:0 16px;}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;}
+    img{width:100%;height:180px;object-fit:cover;display:block;}
+    .body{padding:12px;}
+    .price{font-weight:800;margin-bottom:6px;}
+    .btn{display:inline-block;padding:8px 12px;border:1px solid #d1d5db;border-radius:10px;text-decoration:none;color:#111;background:#fff;cursor:pointer;}
+    .btn.primary{background:#2563eb;color:#fff;border-color:#111827;}
+    .btn.danger{border-color:#ef4444;color:#ef4444;}
+    @media(max-width:800px){.grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+
+<body>
+	
+	<header id="top">
+	  <h1>チームb不動産について<a th:href="@{/}"> <img th:src="@{/images/logo.png}" alt="チームb不動産"></a></h1>
+	</header>
+	<nav>
+		<ul>
+			<li id="nav_properties"><a th:href="@{/properties}">物件一覧</a></li>
+            <li id="nav_staff"><a th:href="@{/staff/blog}">社員のブログ</a></li>
+            <li id="nav_about"><a th:href="@{/about}">会社概要</a></li>
+            <li id="nav_contact"><a th:href="@{/contact}">お問い合わせ</a></li>
+		</ul>
+	</nav>
+	
+	
+	<!-- =======================================================
+	      右上ポップ追従ナビ（白背景）
+	      ======================================================= -->
+	 <nav class="floating-nav" aria-label="クイックナビ">
+	   <a class="nav-chip" th:href="@{/properties}">物件一覧</a>
+	   <a class="nav-chip" th:href="@{/favorites}">お気に入り</a>
+	   <a class="nav-chip" th:href="@{/history}">履歴</a>
+	 </nav>
+
+	
+	
+<div class="container">
+
+  <!--
+    favorites.html は「サーバーから一覧データを受け取らない」ページ。
+    DBではなく、ブラウザの localStorage に保存されたお気に入り(JSON) をJSで読み込んで描画する。
+    ＝サーバー静的 + クライアント動的（CSR的な動き）
+  -->
+  <h1>お気に入り</h1>
+
+  <div style="margin-bottom:12px;">
+    <!--
+      th:href を使う理由：
+      Spring Bootアプリが将来サブパス配下（例 /tb2025）で動いてもリンクが壊れにくい。
+      ThymeleafがURLを組み立ててくれる。
+    -->
+    <a class="btn" th:href="@{/properties}">一覧に戻る</a>
+    <a class="btn" th:href="@{/history}">履歴を見る</a>
+    <button class="btn danger" id="clearAll">全削除</button>
+  </div>
+
+  <p id="count"></p>
+  <div class="grid" id="grid"></div>
+
+</div>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+
+  /*
+    th:inline="javascript" を使う理由：
+    JSの中に Thymeleaf 式（@{/...}）を埋め込める。
+    これで「コンテキストパス対応」のURLをJS側でも安全に使える。
+  */
+  const basePropertiesUrl = /*[[@{/properties/}]]*/ "";
+  const imageBaseUrl      = /*[[@{/images/}]]*/ "";
+
+  /*
+    localStorage は「文字列」しか保存できない。
+    そのため、お気に入り配列を JSON.stringify で文字列化して保存し、
+    JSON.parse で配列に戻して読み込む。
+  */
+  const KEY = "favorites";
+
+  const grid  = document.getElementById("grid");
+  const count = document.getElementById("count");
+
+  // localStorageからお気に入り配列を読み込む（壊れてても落ちないようにtry/catch）
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "[]");
+    } catch (e) {
+      console.warn("favorites のJSONが壊れているので初期化します", e);
+      return [];
+    }
+  }
+
+  // localStorageへ保存
+  function save(list) {
+    localStorage.setItem(KEY, JSON.stringify(list));
+  }
+
+  // 画面描画（再描画するだけでUIを最新にできる）
+  function render() {
+    const list = load();
+
+    count.textContent = "件数：" + list.length + "件";
+    grid.innerHTML = "";
+
+    if (list.length === 0) {
+      grid.innerHTML = "<p>お気に入りはありません。</p>";
+      return;
+    }
+
+    /*
+      DOM生成方針：
+      - JSでカード要素を生成して grid に追加
+      - server-sideの th:each は使わない（サーバーからデータを渡していないため）
+    */
+    list.forEach(p => {
+      const id = Number(p.id);
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      // localStorageの値は外部入力と同じ扱い：そのままHTMLに流すと危険（XSS）になり得る
+      // → textContentを使う or escape をかけるのが理想。
+      // ここは最小構成として、数値以外はescapeHtml()で安全化。
+      card.innerHTML = `
+        <a href="${basePropertiesUrl}${id}">
+          <img src="${imageBaseUrl}${escapeAttr(p.imageUrl)}" alt="">
+        </a>
+        <div class="body">
+          <div class="price">¥ ${escapeHtml(p.price)} / 月</div>
+          <div>${escapeHtml(p.layout)}</div>
+          <div style="margin-top:8px;">
+            <a class="btn primary" href="${basePropertiesUrl}${id}">詳細</a>
+            <button class="btn" data-id="${id}">削除</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // 削除ボタンにイベントを付与（IDを見て1件だけ削除）
+    grid.querySelectorAll("button[data-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.id);
+        if (confirm("この物件をお気に入りから削除しますか？")) {
+          removeOne(id);
+        }
+      });
+    });
+  }
+
+  // 1件削除：filterで対象ID以外を残す
+  function removeOne(id) {
+    const updated = load().filter(x => Number(x.id) !== Number(id));
+    save(updated);
+    render();
+  }
+
+  // 全削除：キーごと削除（または空配列で上書きでもOK）
+  document.getElementById("clearAll").addEventListener("click", () => {
+    if (confirm("お気に入りを全て削除しますか？")) {
+      localStorage.removeItem(KEY);
+      render();
+    }
+  });
+
+  // XSS対策の最低限（表示文字列をHTMLエスケープ）
+  function escapeHtml(v) {
+    return String(v ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  // srcなど属性向け（基本はescapeHtmlと同じだが、属性で事故りにくいように最低限）
+  function escapeAttr(v) {
+    return escapeHtml(v).replaceAll("`", "");
+  }
+
+  // 初回描画
+  render();
+
+/*]]>*/
+</script>
+<footer>
+    <p id="pagetop"><a href="#top">ページの先頭へ戻る</a></p>
+    <address>沖縄県那覇市X-X-X 電話 098-XXX-XXX 営業時間 9:00～17:00(休業日：月曜日、年末年始、旧盆)</address>
+    <p id="copyright"><small>Copyright 2026 All rights reserved.</small></p>
+</footer>
+</body>
+</html>

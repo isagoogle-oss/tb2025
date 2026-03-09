@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>新規投稿 | チームb不動産</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/responsive.css}" media="screen and (max-width: 767px)">
+</head>
+<body>
+
+<header id="top">
+  <h1>チームb不動産について<a th:href="@{/}"><img th:src="@{/images/logo.png}" alt="チームb不動産"></a></h1>
+</header>
+
+<nav>
+  <ul>
+    <li id="nav_properties"><a th:href="@{/properties}">物件一覧</a></li>
+    <li id="nav_staff"><a th:href="@{/staff/blog(page=1)}">社員のブログ</a></li>
+    <li id="nav_about"><a th:href="@{/about}">会社概要</a></li>
+    <li id="nav_contact"><a th:href="@{/contact}">お問い合わせ</a></li>
+  </ul>
+</nav>
+
+<div id="contents">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <h2 style="margin:0;">新規投稿</h2>
+    <a th:href="@{/staff/blog(page=1)}">← ブログに戻る</a>
+  </div>
+
+  <p th:if="${error}" style="color:#c00;" th:text="${error}"></p>
+
+  <form th:action="@{/staff/blog}" method="post" style="background:#fff; padding:14px; border:1px solid #ddd;">
+    <div style="margin:0 0 10px 0;">
+      <label>タイトル（必須）</label><br>
+      <input type="text" name="title" required th:value="${title}">
+    </div>
+
+    <div style="margin:0 0 10px 0;">
+      <label>画像URL（任意）</label><br>
+      <input type="text" name="imageUrl" placeholder="https://...jpg" th:value="${imageUrl}">
+      <p style="font-size:0.9em; color:#666; margin:6px 0 0;">
+        ※画像はURLで代用（ファイルアップロードはしない）
+      </p>
+    </div>
+
+    <div style="margin:0 0 10px 0;">
+      <label>本文（必須）</label><br>
+      <textarea name="body" rows="8" required th:text="${body}"></textarea>
+    </div>
+
+    <button type="submit">投稿する</button>
+  </form>
+</div>
+
+<footer>
+  <p id="pagetop"><a href="#top">ページの先頭へ戻る</a></p>
+  <address>沖縄県那覇市X-X-X 電話 098-XXX-XXX 営業時間 9:00～17:00(休業日：月曜日、年末年始、旧盆)</address>
+  <p id="copyright"><small>Copyright 2026 All rights reserved.</small></p>
+</footer>
+
+</body>
+</html>

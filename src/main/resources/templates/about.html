@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>チームb不動産</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive.css}" media="screen and (max-width: 767px)">
+</head>
+
+<body id="about">
+    <header id="top">
+        <h1>チームb不動産について<a th:href="@{/}"><img src="images/logo.png" alt="チームb不動産について"></a></h1>
+    </header>
+	<nav>
+		<ul>
+		    <li id="nav_properties"><a th:href="@{/properties}">物件一覧</a></li>
+            <li id="nav_staff"><a th:href="@{/staff/blog}">社員のブログ</a></li>
+            <li id="nav_about"><a th:href="@{/about}">会社概要</a></li>
+            <li id="nav_contact"><a th:href="@{/contact}">お問い合わせ</a></li>
+		</ul>
+	</nav>
+    <div id="path">
+        <ol>
+            <li><a th:href="@{/}">ホーム</a></li>
+            <li>会社概要</li>
+        </ol>
+    </div>
+	
+	
+	<!-- =======================================================
+	      右上ポップ追従ナビ（白背景）
+	      ======================================================= -->
+	 <nav class="floating-nav" aria-label="クイックナビ">
+	   <a class="nav-chip" th:href="@{/properties}">物件一覧</a>
+	   <a class="nav-chip" th:href="@{/favorites}">お気に入り</a>
+	   <a class="nav-chip" th:href="@{/history}">履歴</a>
+	 </nav>
+
+
+		
+		
+		
+ 
+        <div id="main">
+            <article>
+             <h1>会社概要</h1>
+             <h3>ご挨拶</h3>
+                <p> チームb不動産株式会社は、沖縄県内の厳選された高級購入物件のみを取り扱う プレミアム不動産ブランドです。<br> 海と空に抱かれたこの島で、「一生に一度の住まい」と出会う瞬間を、誠実かつ丁寧な コンサルティングでサポートいたします。 </p>
+             <table> 
+           　 <style> table td { text-align: left !important; } table th { text-align: left !important; } </style>
+                <tr> <th>不動産名</th> <td>チームb不動産株式会社</td> </tr> 
+                <tr> <th>英文社名</th> <td>Team b Estate Co., Ltd.</td> </tr>
+                <tr> <th>代表取締役</th> <td>比嘉　悠斗（ひが ゆうと）</td> </tr>
+                <tr> <th>所在地</th> <td> 〒901-1303<br> 沖縄県那覇市X-X-X </td> </tr>
+                <tr> <th>電話番号</th> <td>098-XXX-XXX</td> </tr>
+                <tr> <th>FAX</th> <td>098-XXX-XXX</td> </tr>
+                <tr> <th>設立</th> <td>2025年11月4日</td> </tr> 
+                <tr> <th>資本金</th> <td>5,000万円</td> </tr>
+                <tr> <th>事業内容</th> <td style="padding-left: 1em;"> <ul style="margin: 0; padding-left: 1.2em;"> <li>沖縄県内の高級住宅・別荘・タワーマンションの売買仲介</li> <li>富裕層向け不動産コンサルティング</li> <li>リゾート物件の資産運用サポート</li> <li>海外投資家向け物件紹介・サポート</li> </ul> </td> </tr>
+                <tr> <th>営業時間</th> <td>9:00～17:00(休業日：月曜日、年末年始、旧盆)</td> </tr>
+                <tr> <th>宅地建物取引業免許</th> <td>沖縄県知事（1）第12345号</td> </tr>
+                <tr> <th>加盟団体</th> <td> 公益社団法人 全日本不動産協会 沖縄県本部<br> 公益社団法人 不動産保証協会 </td> </tr>
+                <tr> <th>取引銀行</th> <td>琉球銀行 / 沖縄銀行</td> </tr>
+                <tr> <th>URL</th> <td>https://www.teamb.com</td> </tr>
+                <tr> <th>メールアドレス</th> <td>info@rteamb.com</td> </tr>
+            </table> 
+            </article>
+        </div>
+        
+        <div id="map">
+			<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3579.169098466959!2d127.69347007462027!3d26.223694568086454!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x34e56b636ee5cbb9%3A0xc3a75890cec78dd4!2z44Kw44Op44Oz44OS44Or44K644GK44KC44KN44G-44Gh!5e0!3m2!1sja!2sjp!4v1771987568461!5m2!1sja!2sjp" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+		</div>
+
+
+    <footer>
+        <p id="pagetop"><a href="#top">ページの先頭へ戻る</a></p>
+        <address>沖縄県那覇市X-X-X 電話 098-XXX-XXX 営業時間 9:00～17:00(休業日：月曜日、年末年始、旧盆)</address>
+        <p id="copyright"><small>Copyright 2026 All rights reserved.</small></p>
+    </footer>
+
+</body>
+
+</html>

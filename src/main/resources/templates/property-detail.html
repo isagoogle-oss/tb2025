@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>チームb不動産</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<link rel="stylesheet" th:href="@{/css/responsive.css}" media="screen and (max-width: 767px)">
+
+	
+
+  <style>
+    /* ===============================
+       基本レイアウト（UI部分）
+       =============================== */
+    html { scroll-behavior: smooth; } /* トップへ戻るをスムーズスクロールに（CSSだけ） */
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f6f7f9;
+      
+      background-image: url(../images/bg.jpg);
+      background-repeat: repeat-x;
+      background-position: center top;
+      color: #666666;
+      
+    }
+
+
+    /* ===============================
+       コンテナ
+       =============================== */
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+
+      /* 右上ポップに被りにくくするため上余白を少し確保 */
+      padding-top: 56px;
+    }
+
+    /* ===============================
+       2カラム（画像＋右側）
+       =============================== */
+    .top2 {
+      display: grid;
+      grid-template-columns: 3fr 2fr; /* 画像:右 = 60:40 */
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* カード */
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+
+    /* 画像 */
+    .photo { aspect-ratio: 16 / 12; background: #ddd; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* 右側 */
+    .side { padding: 16px; }
+    .title { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+    .price { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+
+    .buttons { display: grid; gap: 10px; margin-top: 12px; }
+
+    /* ===============================
+       ボタン配色（properties.html寄せ）
+       =============================== */
+    .btn{
+      display:inline-block;
+      text-decoration:none;
+      text-align:center;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid #d1d5db;
+      background:#fff;
+      color:#111827;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+	.btn.primary {
+	 background: #2563eb;
+	 color: #fff;
+    }
+
+    .btn.outline{
+      background:#fff;
+      color:#111827;
+      border-color:#111827;
+    }
+
+    .btn.pink{
+      background:#fce7f3;
+      border-color:#f9a8d4;
+      color:#9d174d;
+    }
+
+    .btn.small{
+      padding:8px 10px;
+      font-size:13px;
+    }
+
+    .btn:hover { filter: brightness(0.97); }
+
+    /* テーブル */
+    .detail { margin-top: 16px; padding: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #d1d5db; padding: 12px; vertical-align: top; }
+    th { width: 140px; background: #f3f4f6; text-align: left; }
+    td { background: #fff; white-space: pre-wrap; word-break: break-word; }
+
+    /* マップ */
+    .map { margin-top: 16px; padding: 16px; }
+
+    /* おすすめ */
+    .rec { margin-top: 16px; padding: 16px; }
+    .rec-title { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+    .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .rec-item { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #fff; }
+    .rec-photo { display: block; aspect-ratio: 16 / 10; background: #ddd; }
+    .rec-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rec-body { padding: 12px; }
+    .rec-price { font-weight: 800; font-size: 16px; margin-bottom: 6px; }
+    .rec-meta { color: #6b7280; font-size: 13px; margin-bottom: 10px; }
+    .rec-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+   
+
+    /* スマホ */
+    @media (max-width: 800px) {
+      .top2 { grid-template-columns: 1fr; }
+      th { width: 110px; }
+      .rec-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+	<header id="top">
+		<h1>
+		  チームb不動産について
+		  <a th:href="@{/}">
+		    <img th:src="@{/images/logo.png}" alt="チームb不動産について">
+		  </a>
+		</h1>
+	</header>
+	<nav>
+	    <ul>
+	        <li id="nav_properties"><a th:href="@{/properties}">物件一覧</a></li>
+            <li id="nav_staff"><a th:href="@{/staff/blog}">社員のブログ</a></li>
+            <li id="nav_about"><a th:href="@{/about}">会社概要</a></li>
+            <li id="nav_contact"><a th:href="@{/contact}">お問い合わせ</a></li>
+	    </ul>
+	</nav>
+  
+  
+
+
+  <!-- =======================================================
+	      右上ポップ追従ナビ（白背景）
+	      ======================================================= -->
+	 <nav class="floating-nav" aria-label="クイックナビ">
+	   <a class="nav-chip" th:href="@{/properties}">物件一覧</a>
+	   <a class="nav-chip" th:href="@{/favorites}">お気に入り</a>
+	   <a class="nav-chip" th:href="@{/history}">履歴</a>
+	 </nav>
+
+  <div class="container">
+
+    <!-- =======================================================
+         上：画像＋右側情報/ボタン
+         ======================================================= -->
+    <div class="top2">
+
+      <div class="card">
+        <div class="photo">
+          <!--
+            th:src を使う理由：
+            - 画像ファイル名は DB(imageUrl) に入っている想定
+            - /images 配下に置いた画像を Spring 側で解決
+            - 将来コンテキストパスが変わっても壊れにくい
+          -->
+          <img th:src="@{/images/{img}(img=${property.imageUrl})}"
+               src="images/house1.jpg"
+               alt="物件写真">
+        </div>
+      </div>
+
+      <div class="card side">
+        <!-- th:text はHTMLエスケープされる（XSS対策） -->
+        <h2 class="title" th:text="${property.title}">サンプル物件</h2>
+
+        <p class="price">¥ <span th:text="${property.price}">78000</span> / 月</p>
+
+        <div style="color:#6b7280; font-size:14px;">
+          <div>住所：<span th:text="${property.address}">住所</span></div>
+          <div>間取り：<span th:text="${property.layout}">1LDK</span></div>
+        </div>
+
+        <!-- ===============================
+             主要アクション
+             =============================== -->
+        <div class="buttons">
+          <a class="btn primary" th:href="@{/contact}">
+            お問い合わせ
+          </a>
+
+          <!-- お気に入りはlocalStorageへ保存（ブラウザ側永続） -->
+          <a class="btn pink" href="#" onclick="addFavorite(); return false;">
+            お気に入りに追加
+          </a>
+
+          <a class="btn outline" th:href="@{/properties}">
+            一覧に戻る
+          </a>
+        </div>
+
+        <!-- ===============================
+             SNS共有（JS生成・落ちない方式）
+             =============================== -->
+        <hr style="margin:16px 0; border:none; border-top:1px solid #e5e7eb;">
+
+        <!--
+          共有URLをThymeleaf式で生成すると環境差でテンプレートエラーになる場合があるため、
+          ブラウザ側JS（window.location.href）で生成する方式にして安定化。
+        -->
+        <div>
+          <div style="font-size:14px; font-weight:800; margin-bottom:6px;">
+            この物件を共有
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn small outline" id="shareLine" target="_blank" rel="noopener">LINE</a>
+            <a class="btn small outline" id="shareX" target="_blank" rel="noopener">X</a>
+            <a class="btn small outline" id="shareFb" target="_blank" rel="noopener">Facebook</a>
+            <button class="btn small outline" type="button" onclick="copyShareUrl()">リンクをコピー</button>
+          </div>
+
+          <div style="margin-top:8px; color:#6b7280; font-size:12px;">
+         <!-- ※ローカル（localhost）は外部共有できないが、デプロイすれば共有URLとして機能する想定 -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =======================================================
+         詳細テーブル（要望のtableをそのまま活用）
+         ======================================================= -->
+    <div class="card detail">
+      <table border="1">
+        <tr><th>建物名</th><td th:text="${property.title}"></td></tr>
+        <tr><th>家賃</th><td th:text="${property.price}"></td></tr>
+        <tr><th>住所</th><td th:text="${property.address}"></td></tr>
+        <tr><th>間取り</th><td th:text="${property.layout}"></td></tr>
+        <tr><th>面積</th><td th:text="${property.floorArea}"></td></tr>
+        <tr><th>説明</th><td th:text="${property.description}"></td></tr>
+      </table>
+    </div>
+
+    <!-- =======================================================
+         Googleマップ（area_id代表地点）
+         ======================================================= -->
+    <div class="card map">
+      <!--
+        DBの住所が架空でも破綻しないよう、
+        Controllerで area_id → (mapLat,mapLng) の固定座標に変換して model に渡している。
+      -->
+      <iframe
+        width="100%" height="360"
+        style="border:0; border-radius:12px;"
+        loading="lazy"
+        th:src="'https://www.google.com/maps?q=' + ${mapLat} + ',' + ${mapLng} + '&z=14&output=embed'">
+      </iframe>
+    </div>
+
+    <!-- =======================================================
+         こちらもチェック（同エリア3件・自分除外）
+         ======================================================= -->
+    <div class="card rec">
+      <h3 class="rec-title">こちらもチェック（同じエリアの物件）</h3>
+
+      <div class="rec-grid">
+        <div class="rec-item" th:each="p : ${recommendations}">
+          <!-- Controllerは /properties/{id} なので /property/{id} ではない点に注意 -->
+          <a class="rec-photo" th:href="@{/properties/{id}(id=${p.id})}">
+            <img th:src="@{/images/{img}(img=${p.imageUrl})}" alt="物件写真">
+          </a>
+
+          <div class="rec-body">
+            <div class="rec-price">¥ <span th:text="${p.price}"></span> / 月</div>
+            <div class="rec-meta"><span th:text="${p.layout}"></span></div>
+
+            <div class="rec-actions">
+              <!-- 詳細 -->
+              <a class="btn primary small" th:href="@{/properties/{id}(id=${p.id})}">詳細</a>
+
+              <!-- お気に入り（localStorageへ追加） -->
+              <button class="btn pink small" type="button"
+                      th:attr="data-id=${p.id},data-title=${p.title},data-price=${p.price},data-layout=${p.layout},data-image=${p.imageUrl}"
+                      onclick="addFavoriteFromBtn(this)">
+                お気に入り
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =======================================================
+       トップへ戻る（右下固定）
+       ======================================================= -->
+  <a href="#top" class="back-to-top" aria-label="ページ上部へ戻る">↑</a>
+
+  <!-- =======================================================
+       JS：localStorage（お気に入り・履歴） + SNS共有 + トップボタン制御
+       ======================================================= -->
+  <script th:inline="javascript">
+  /*<![CDATA[*/
+
+    /*
+      propertyData：
+      サーバー側データをJSへ渡して localStorage に保存できる形にする。
+      localStorage は文字列しか保存できないため JSON.stringify / JSON.parse を使う。
+    */
+    const propertyData = {
+      id: /*[[${property.id}]]*/ 0,
+      title: /*[[${property.title}]]*/ "",
+      price: /*[[${property.price}]]*/ 0,
+      layout: /*[[${property.layout}]]*/ "",
+      imageUrl: /*[[${property.imageUrl}]]*/ ""
+    };
+
+    /* -------------------------------
+       お気に入り：現在ページの物件を追加
+       ------------------------------- */
+    function addFavorite() {
+      addFavoriteItem(propertyData);
+    }
+
+    /* -------------------------------
+       お気に入り：おすすめカードから追加（data-*を読む）
+       ------------------------------- */
+    function addFavoriteFromBtn(btn){
+      const item = {
+        id: Number(btn.dataset.id),
+        title: btn.dataset.title || "",
+        price: Number(btn.dataset.price || 0),
+        layout: btn.dataset.layout || "",
+        imageUrl: btn.dataset.image || ""
+      };
+      addFavoriteItem(item);
+    }
+
+    /* -------------------------------
+       お気に入り：共通処理（重複防止）
+       ------------------------------- */
+    function addFavoriteItem(item){
+      const key = "favorites";
+      let list;
+
+      try { list = JSON.parse(localStorage.getItem(key) || "[]"); }
+      catch(e){ list = []; }
+
+      if (!list.some(x => Number(x.id) === Number(item.id))) {
+        list.push(item);
+        localStorage.setItem(key, JSON.stringify(list));
+        alert("お気に入りに追加しました");
+      } else {
+        alert("すでにお気に入りに入っています");
+      }
+    }
+
+    /* -------------------------------
+       履歴：自動追加（ページ表示時）
+       ------------------------------- */
+    (function addHistory() {
+      const key = "history";
+      const max = 10;
+      let list;
+
+      try { list = JSON.parse(localStorage.getItem(key) || "[]"); }
+      catch(e){ list = []; }
+
+      const updated = [propertyData, ...list.filter(x => Number(x.id) !== Number(propertyData.id))];
+      localStorage.setItem(key, JSON.stringify(updated.slice(0, max)));
+    })();
+
+    /* -------------------------------
+       SNS共有：JS生成（テンプレ評価で落ちない）
+       ------------------------------- */
+    (function setupShareLinks() {
+      const url = window.location.href;
+      const encUrl = encodeURIComponent(url);
+      const encTitle = encodeURIComponent(propertyData?.title ?? "");
+
+      const line = document.getElementById("shareLine");
+      const x = document.getElementById("shareX");
+      const fb = document.getElementById("shareFb");
+
+      if (line) line.href = `https://social-plugins.line.me/lineit/share?url=${encUrl}`;
+      if (x) x.href = `https://twitter.com/intent/tweet?url=${encUrl}&text=${encTitle}`;
+      if (fb) fb.href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+    })();
+
+    // 共有URLをクリップボードにコピー（デモで便利）
+    function copyShareUrl() {
+      const url = window.location.href;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => alert("リンクをコピーしました"))
+          .catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        alert("リンクをコピーしました");
+      }
+    }
+
+
+  </script>
+  <footer>
+      <p id="pagetop"><a href="#top">ページの先頭へ戻る</a></p>
+      <address>沖縄県那覇市X-X-X 電話 098-XXX-XXX 営業時間 9:00～17:00(休業日：月曜日、年末年始、旧盆)</address>
+      <p id="copyright"><small>Copyright 2026 All rights reserved.</small></p>
+  </footer>
+</body>
+</html>
